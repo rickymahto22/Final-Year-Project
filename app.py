@@ -3,55 +3,92 @@ import pandas as pd
 import numpy as np
 from flask import Flask, render_template, request, jsonify
 from sklearn.preprocessing import MinMaxScaler
-from tensorflow.keras.models import Sequential
+from tensorflow.keras.models import Sequential, Model
 from tensorflow.keras.layers import Dense, Input
-from tensorflow.keras.models import Model
-
-# --- NEW: Import Gemini ---
 import google.generativeai as genai
 
+# --- 1. SETUP & CONFIGURATION ---
 from dotenv import load_dotenv
-load_dotenv()
+load_dotenv()  # Load API Key from .env file
 
 app = Flask(__name__)
 UPLOAD_FOLDER = 'uploads'
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 
-# --- NEW: Configure Gemini API ---
-# Replace 'YOUR_API_KEY' with your actual key, or set it as an environment variable
+# Get Gemini Key (Securely)
 my_api_key = os.getenv("GEMINI_API_KEY")
+
+# FALLBACK: If .env fails, paste key here (ONLY FOR LOCAL TESTING)
 if not my_api_key:
-    print("❌ ERROR: GEMINI_API_KEY not found. Did you create the .env file?")
-else:
-    # Configure Gemini
+    # my_api_key = "PASTE_YOUR_KEY_HERE_IF_ENV_FAILS" 
+    print("⚠️ WARNING: No API Key found in .env")
+
+if my_api_key:
     genai.configure(api_key=my_api_key)
 
-# --- AUTOENCODER ENGINE (Keep your existing analyze_drift function EXACTLY as is) ---
+
+# --- 2. THE SMART ANALYZE FUNCTION (UPDATED) ---
 def analyze_drift(filepath):
-    # ... (Keep your existing code here. Do not remove it.) ...
-    # (I am omitting the full function body to save space, but ensure you keep 
-    # the version that returns "feature_importance" and "column_names")
+    print("--- 1. Starting Analysis ---")
     try:
-        df = pd.read_csv(filepath)
+        # ==========================================
+        # 1. SMART FILE CONVERSION (XLSX -> CSV/DF)
+        # ==========================================
+        if filepath.endswith(('.xlsx', '.xls')):
+            print("--- Detected Excel File. Converting to internal format... ---")
+            # This reads the Excel and turns it into the same format as a CSV
+            df = pd.read_excel(filepath, engine='openpyxl')
+        else:
+            # Standard CSV reading
+            print("--- Detected CSV File. Reading... ---")
+            try:
+                df = pd.read_csv(filepath, encoding='utf-8')
+            except UnicodeDecodeError:
+                print("--- CSV Encoding Error. Retrying with Latin-1... ---")
+                df = pd.read_csv(filepath, encoding='latin1')
+        
+        # Now 'df' is exactly the same, whether it came from Excel or CSV.
+        print(f"--- Data Loaded Successfully: {len(df)} rows ---")
+
+        # ==========================================
+        # 2. SIZE LIMITER (For the large incident log)
+        # ==========================================
+        MAX_ROWS = 5000
+        if len(df) > MAX_ROWS:
+            print(f"--- Dataset too large ({len(df)} rows). Limiting to top {MAX_ROWS}. ---")
+            df = df.head(MAX_ROWS)
+
+        # ==========================================
+        # 3. STANDARD PROCESSING (Rest of your code)
+        # ==========================================
         numeric_data = df.select_dtypes(include=[np.number])
         if numeric_data.empty:
-            return {"error": "No numeric data found."}
+            print("--- ERROR: No numeric columns found ---")
+            return {"error": "The dataset contains no numeric columns. Please upload a valid dataset."}
         
         column_names = numeric_data.columns.tolist() 
         data = numeric_data.values
+
+        print("--- Scaling Data ---")
         scaler = MinMaxScaler()
         scaled_data = scaler.fit_transform(data)
 
+        print("--- Building AI Model ---")
         input_dim = scaled_data.shape[1]
         encoding_dim = max(2, input_dim // 2)
+        
         input_layer = Input(shape=(input_dim,))
         encoder = Dense(encoding_dim, activation="relu")(input_layer)
         decoder = Dense(input_dim, activation="sigmoid")(encoder)
+        
         autoencoder = Model(inputs=input_layer, outputs=decoder)
         autoencoder.compile(optimizer='adam', loss='mse')
-        autoencoder.fit(scaled_data, scaled_data, epochs=50, batch_size=16, verbose=0)
-
+        
+        print("--- Training AI (10 Epochs) ---")
+        autoencoder.fit(scaled_data, scaled_data, epochs=10, batch_size=32, verbose=0)
+        
+        print("--- Calculating Drift ---")
         reconstructions = autoencoder.predict(scaled_data)
         mse = np.mean(np.power(scaled_data - reconstructions, 2), axis=1)
         feature_errors = np.abs(scaled_data - reconstructions)
@@ -60,6 +97,8 @@ def analyze_drift(filepath):
         std_dev = float(np.std(mse))
         threshold = mean_error + 2 * std_dev
         drift_indices = np.where(mse > threshold)[0].tolist()
+        
+        print(f"--- Analysis Complete. Found {len(drift_indices)} drift points. ---")
         
         results = {
             "total_traces": len(df),
@@ -78,10 +117,11 @@ def analyze_drift(filepath):
         return results
 
     except Exception as e:
-        print(f"Error: {e}")
-        return {"error": str(e)}
+        print(f"--- CRASH ERROR: {e} ---")
+        return {"error": f"Analysis Failed: {str(e)}"}
 
-# --- ROUTES ---
+
+# --- 3. ROUTES ---
 @app.route('/')
 def index():
     return render_template('index.html')
@@ -97,10 +137,10 @@ def upload_file():
     if file:
         filepath = os.path.join(app.config['UPLOAD_FOLDER'], file.filename)
         file.save(filepath)
+        print(f"File saved to: {filepath}")
         analysis_result = analyze_drift(filepath)
         return jsonify(analysis_result)
 
-# --- NEW: Gemini Explanation Route ---
 @app.route('/explain_drift', methods=['POST'])
 def explain_drift():
     try:
@@ -108,26 +148,23 @@ def explain_drift():
         trace_index = data.get('trace_index')
         error_val = data.get('error_val')
         threshold = data.get('threshold')
-        top_features = data.get('top_features') # List of {label: "Activity A", value: 0.5}
+        top_features = data.get('top_features') 
 
-        # prompt engineering
         prompt = f"""
-        You are an expert Data Scientist specializing in Process Mining and Anomaly Detection.
-        Analyze the following drift point detected in a medical/business process log:
-
+        You are an expert Data Scientist specializing in Anomaly Detection.
+        Analyze this drift point:
         - Trace Index: {trace_index}
         - Reconstruction Error: {error_val} (Normal Threshold: {threshold})
-        - Top Contributing Activities (Activities that deviated most):
+        - Top Deviating Features:
         {top_features}
 
         Explain briefly in 3 bullet points:
-        1. Severity: Is this a minor or major deviation?
-        2. Root Cause: Which activity is the likely culprit and why?
-        3. Recommendation: What should an analyst check?
-        
-        Keep it professional, concise, and direct.
+        1. **Severity**: How bad is this deviation?
+        2. **Root Cause**: Which feature is responsible?
+        3. **Action**: What should be checked?
         """
 
+        # Using the model available in your list
         model = genai.GenerativeModel('gemini-2.5-flash')
         response = model.generate_content(prompt)
         

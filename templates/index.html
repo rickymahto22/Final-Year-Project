@@ -9,7 +9,10 @@
       href="{{ url_for('static', filename='style.css') }}"
     />
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+    <script
+      type="text/javascript"
+      src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"
+    ></script>
   </head>
   <body>
     <div class="sidebar">
@@ -41,6 +44,14 @@
     </div>
 
     <div class="main-content">
+      <button
+        id="themeToggle"
+        class="theme-btn"
+        onclick="toggleTheme()"
+        title="Toggle Theme"
+      >
+        <span id="themeIcon">🌞</span>
+      </button>
       <div id="dashboard-section">
         <header>
           <h1>Drift Detection Dashboard</h1>
@@ -51,7 +62,7 @@
         </header>
 
         <div class="controls">
-          <input type="file" id="csvFile" accept=".csv" />
+          <input type="file" id="csvFile" accept=".csv, .xlsx, .xls" />
           <button onclick="uploadAndAnalyze()" class="btn-primary">
             Analyze
           </button>
@@ -615,35 +626,65 @@
     </div>
 
     <div id="driftModal" class="modal">
-        <div class="modal-content">
-            <span class="close-btn" onclick="closeModal()">&times;</span>
-            
-            <h3 id="modalTitle">Drift Point Analysis</h3>
-            
-            <div class="chart-container" style="background: transparent; padding: 0; margin-bottom: 20px;">
-                <canvas id="modalChart"></canvas>
-            </div>
+      <div class="modal-content">
+        <span class="close-btn" onclick="closeModal()">&times;</span>
 
-            <h3 style="margin-top: 20px; border-top: 1px solid #2f334d; padding-top: 20px;">
-                🔀 Control Flow Graph (Drift Context)
-            </h3>
-            
-            <div id="cfgNetwork" style="height: 300px; border: 1px solid #2f334d; border-radius: 8px; background: #1a1b26;"></div>
+        <h3 id="modalTitle">Drift Point Analysis</h3>
 
-            <div class="ai-section" style="margin-top: 25px; border-top: 1px solid #2f334d; padding-top: 20px;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-                    <h3 style="margin: 0; color: #c0caf5;">✨ Gemini AI Insight</h3>
-                    <button onclick="askGemini()" class="btn-gemini">
-                        <span>🤖</span> Analyze with Gemini
-                    </button>
-                </div>
-                
-                <div id="geminiResponse" class="gemini-box" style="display: none;">
-                    <div class="typing-indicator">Gemini is thinking...</div>
-                </div>
-            </div>
-
+        <div
+          class="chart-container"
+          style="background: transparent; padding: 0; margin-bottom: 20px"
+        >
+          <canvas id="modalChart"></canvas>
         </div>
+
+        <h3
+          style="
+            margin-top: 20px;
+            border-top: 1px solid #2f334d;
+            padding-top: 20px;
+          "
+        >
+          🔀 Control Flow Graph (Drift Context)
+        </h3>
+
+        <div
+          id="cfgNetwork"
+          style="
+            height: 300px;
+            border: 1px solid #2f334d;
+            border-radius: 8px;
+            background: #1a1b26;
+          "
+        ></div>
+
+        <div
+          class="ai-section"
+          style="
+            margin-top: 25px;
+            border-top: 1px solid #2f334d;
+            padding-top: 20px;
+          "
+        >
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              margin-bottom: 15px;
+            "
+          >
+            <h3 style="margin: 0; color: #c0caf5">✨ Gemini AI Insight</h3>
+            <button onclick="askGemini()" class="btn-gemini">
+              <span>🤖</span> Analyze with Gemini
+            </button>
+          </div>
+
+          <div id="geminiResponse" class="gemini-box" style="display: none">
+            <div class="typing-indicator">Gemini is thinking...</div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <script src="{{ url_for('static', filename='script.js') }}"></script>

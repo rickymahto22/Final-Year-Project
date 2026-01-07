@@ -460,3 +460,116 @@ async function askGemini() {
         responseBox.innerHTML = `<span style="color: #f7768e;">Error: ${error.message}</span>`;
     }
 }
+// --- THEME TOGGLE LOGIC ---
+
+// 1. Check LocalStorage on Load
+document.addEventListener('DOMContentLoaded', () => {
+    const savedTheme = localStorage.getItem('theme');
+    const body = document.body;
+    const icon = document.getElementById('themeIcon');
+
+    if (savedTheme === 'light') {
+        body.setAttribute('data-theme', 'light');
+        if(icon) icon.innerText = '🌙'; // Show Moon icon (to switch back to dark)
+    } else {
+        body.removeAttribute('data-theme'); // Default to Dark
+        if(icon) icon.innerText = '🌞'; // Show Sun icon
+    }
+});
+
+// 2. Toggle Function
+function toggleTheme() {
+    const body = document.body;
+    const icon = document.getElementById('themeIcon');
+    const currentTheme = body.getAttribute('data-theme');
+
+    if (currentTheme === 'light') {
+        // Switch to Dark
+        body.removeAttribute('data-theme');
+        icon.innerText = '🌞';
+        localStorage.setItem('theme', 'dark');
+        updateChartColors(false); // Optional: Update charts for dark mode
+    } else {
+        // Switch to Light
+        body.setAttribute('data-theme', 'light');
+        icon.innerText = '🌙';
+        localStorage.setItem('theme', 'light');
+        updateChartColors(true); // Optional: Update charts for light mode
+    }
+}
+
+// 3. Optional: Helper to update Chart.js Grid Lines
+function updateChartColors(isLight) {
+    const gridColor = isLight ? '#e5e7eb' : '#2f334d';
+    const textColor = isLight ? '#64748b' : '#94a3b8';
+
+    // Helper to safely update a chart instance if it exists
+    const updateChart = (chart) => {
+        if (chart) {
+            chart.options.scales.x.grid.color = gridColor;
+            chart.options.scales.y.grid.color = gridColor;
+            chart.options.scales.x.ticks.color = textColor;
+            chart.options.scales.y.ticks.color = textColor;
+            chart.update();
+        }
+    };
+
+    if (typeof reconstructionChartInstance !== 'undefined') updateChart(reconstructionChartInstance);
+    if (typeof histogramChartInstance !== 'undefined') updateChart(histogramChartInstance);
+    if (typeof modalChartInstance !== 'undefined') updateChart(modalChartInstance);
+}
+// Add this to the bottom of script.js
+
+function toggleTheme() {
+    const body = document.body;
+    const icon = document.getElementById('themeIcon');
+    const isLight = body.getAttribute('data-theme') === 'light';
+
+    if (isLight) {
+        // Switch to Dark
+        body.removeAttribute('data-theme');
+        if(icon) icon.innerText = '🌞';
+        localStorage.setItem('theme', 'dark');
+        updateChartColors(false); // Dark Mode Colors
+    } else {
+        // Switch to Light
+        body.setAttribute('data-theme', 'light');
+        if(icon) icon.innerText = '🌙';
+        localStorage.setItem('theme', 'light');
+        updateChartColors(true); // Light Mode Colors
+    }
+}
+
+function updateChartColors(isLight) {
+    // 1. Define Colors
+    const gridColor = isLight ? '#e5e5e5' : '#2f334d'; // Grey in light, Dark Blue in dark
+    const textColor = isLight ? '#000000' : '#a9b1d6'; // Black in light, Grey in dark
+
+    // 2. Helper to update a specific chart
+    const applyUpdate = (chart) => {
+        if (chart) {
+            chart.options.scales.x.grid.color = gridColor;
+            chart.options.scales.y.grid.color = gridColor;
+            chart.options.scales.x.ticks.color = textColor;
+            chart.options.scales.y.ticks.color = textColor;
+            // Update Legend/Title colors if you have them
+            if (chart.options.plugins.legend) chart.options.plugins.legend.labels.color = textColor;
+            chart.update();
+        }
+    };
+
+    // 3. Update All Active Charts
+    if (typeof reconstructionChartInstance !== 'undefined') applyUpdate(reconstructionChartInstance);
+    if (typeof histogramChartInstance !== 'undefined') applyUpdate(histogramChartInstance);
+    if (typeof modalChartInstance !== 'undefined') applyUpdate(modalChartInstance);
+}
+
+// Ensure theme loads correctly on refresh
+document.addEventListener('DOMContentLoaded', () => {
+    if (localStorage.getItem('theme') === 'light') {
+        document.body.setAttribute('data-theme', 'light');
+        updateChartColors(true);
+        const icon = document.getElementById('themeIcon');
+        if(icon) icon.innerText = '🌙';
+    }
+});

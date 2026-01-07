@@ -1,624 +1,398 @@
-body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background-color: #1a1b26;
-    color: #a9b1d6;
+/* =========================================
+   1. GLOBAL RESET
+   ========================================= */
+* {
     margin: 0;
-    display: flex;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* =========================================
+   2. THEME VARIABLES
+   ========================================= */
+
+/* 🌑 DARK MODE (Default) */
+:root {
+    --bg-color: #1a1b26;
+    --sidebar-bg: #16161e;
+    --card-bg: #24283b;
+    --input-bg: #1a1b26;
+    --modal-overlay: rgba(0, 0, 0, 0.7);
+    --gemini-bg: #1f2335;
+    
+    /* Text */
+    --text-color: #a9b1d6;
+    --heading-color: #c0caf5;
+    --sub-text-color: #565f89;
+    
+    /* Borders */
+    --border-color: #2f334d;
+
+    /* Accents */
+    --accent-color: #7aa2f7;
+    --hover-bg: #292e42;
+    --logo-bg: #3d59a1;
+    --logo-text: #ffffff;
+    
+    /* Shadows */
+    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+
+    /* Section Colors */
+    --cyan-text: #2ac3de;
+    --gold-text: #e0af68;
+    --green-text: #9ece6a;
+    --link-blue: #0e76a8;
+}
+
+/* ☀️ LIGHT MODE (Forced White) */
+[data-theme="light"] {
+    --bg-color: #ffffff !important;
+    --sidebar-bg: #ffffff !important;
+    --card-bg: #ffffff !important;
+    --input-bg: #ffffff !important;
+    --modal-overlay: rgba(0, 0, 0, 0.3);
+    --gemini-bg: #ffffff !important;
+
+    --text-color: #000000 !important;
+    --heading-color: #000000 !important;
+    --sub-text-color: #444444 !important;
+
+    --border-color: #cccccc !important;
+
+    --accent-color: #2563eb !important;
+    --hover-bg: #f3f3f3 !important;
+    --logo-bg: #000000 !important;
+    --logo-text: #ffffff !important;
+    
+    --shadow: none !important;
+
+    --cyan-text: #0891b2 !important;
+    --gold-text: #b45309 !important;
+    --green-text: #15803d !important;
+    --link-blue: #0284c7 !important;
+}
+
+/* =========================================
+   3. LAYOUT & STRUCTURE
+   ========================================= */
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     height: 100vh;
+    display: flex;
+    overflow: hidden;
+    transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 .sidebar {
-    width: 250px;
-    background-color: #16161e;
-    padding: 20px;
-    border-right: 1px solid #2f334d;
+    width: 260px;
+    flex-shrink: 0;
+    background-color: var(--sidebar-bg);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+    transition: background-color 0.3s ease, border-color 0.3s ease;
 }
-
-.sidebar h2 { color: #fff; margin-bottom: 30px; }
-.sidebar ul { list-style: none; padding: 0; }
-.sidebar li { padding: 15px 10px; cursor: pointer; color: #787c99; }
-.sidebar li.active { color: #7aa2f7; border-left: 3px solid #7aa2f7; background: #1f2335; }
 
 .main-content {
     flex: 1;
-    padding: 30px;
+    background-color: var(--bg-color);
+    padding: 40px;
     overflow-y: auto;
+    position: relative;
+    transition: background-color 0.3s ease;
 }
 
-h1 { color: #fff; }
+/* =========================================
+   4. COMPONENTS
+   ========================================= */
 
-.controls {
-    margin: 20px 0;
-    background: #24283b;
-    padding: 20px;
+.card, .chart-container, .controls, .step {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
     border-radius: 8px;
+    color: var(--text-color);
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+/* Force White Backgrounds in Light Mode */
+[data-theme="light"] .chart-container,
+[data-theme="light"] .modal-content,
+[data-theme="light"] .gemini-box {
+    background-color: #ffffff !important;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    color: var(--heading-color);
+    margin-bottom: 15px;
+    font-weight: 700;
+}
+
+p, span, li, small {
+    color: var(--text-color);
+    line-height: 1.6;
+}
+
+/* Brand Logo - Aligned */
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 40px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.logo-circle {
+    width: 40px;
+    height: 40px;
+    background-color: var(--logo-bg);
+    color: var(--logo-text);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 18px;
+    flex-shrink: 0; /* Prevents squishing */
+}
+
+/* Navigation - Aligned */
+.sidebar ul { list-style: none; }
+.nav-links li {
+    padding: 12px 16px;
+    margin-bottom: 5px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 500;
+    display: flex;
+    align-items: center; /* Vertically Centers Icon & Text */
+    gap: 12px;
+    color: var(--text-color);
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+}
+.nav-links li:hover {
+    background-color: var(--hover-bg);
+    color: var(--heading-color);
+}
+.nav-links li.active {
+    background-color: var(--accent-color);
+    color: #ffffff;
+}
+
+/* Controls - Aligned */
+.controls { display: flex; gap: 15px; align-items: center; }
+
+input[type="file"] {
+    background-color: var(--input-bg);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    padding: 10px;
+    border-radius: 5px;
+    flex: 1;
 }
 
 .btn-primary {
-    background-color: #3d59a1;
-    color: white;
+    background-color: var(--accent-color);
+    color: #ffffff;
     border: none;
-    padding: 10px 20px;
+    padding: 12px 24px;
     border-radius: 5px;
     cursor: pointer;
-    font-size: 16px;
+    font-weight: 600;
+    transition: opacity 0.2s;
 }
+.btn-primary:hover { opacity: 0.9; }
 
-.btn-primary:hover { background-color: #7aa2f7; }
-
+/* Stats Grid */
 .stats-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 20px;
     margin-bottom: 30px;
 }
-
-.card {
-    background: #24283b;
-    padding: 20px;
-    border-radius: 8px;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+.card p {
+    font-size: 32px;
+    color: var(--heading-color);
+    margin: 10px 0;
+    font-weight: bold;
 }
 
-.card h3 { font-size: 14px; text-transform: uppercase; color: #565f89; margin-top: 0; }
-.card p { font-size: 32px; color: #fff; margin: 10px 0; font-weight: bold; }
-.card .highlight { color: #f7768e; }
-
-.chart-container {
-    background: #24283b;
-    padding: 20px;
-    border-radius: 8px;
-    margin-bottom: 20px;
-}
-
-.indices-box {
-    background: #1f2335;
-    padding: 15px;
-    border-radius: 5px;
-    color: #f7768e;
-    font-family: monospace;
-    word-wrap: break-word;
-}
-/* In static/style.css */
-
-/* Summary Stats Grid (Top row) */
+/* Summary Stats */
 .summary-stats-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
     gap: 15px;
     margin-bottom: 20px;
 }
+.stat-label { font-size: 12px; color: var(--sub-text-color); margin-bottom: 4px; }
+.stat-value { font-size: 16px; color: var(--heading-color); font-family: monospace; font-weight: bold; }
 
-.stat-item {
-    display: flex;
-    flex-direction: column;
-}
-
-.stat-label {
-    font-size: 12px;
-    color: #94a3b8; /* Muted gray */
-    margin-bottom: 4px;
-}
-
-.stat-value {
-    font-size: 16px;
-    color: #e2e8f0; /* Bright white-ish */
-    font-family: monospace;
-}
-
-/* Indices Grid (The Blue Badges) */
-.indices-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    max-height: 1000px; /* Default expanded state */
-    transition: max-height 0.3s ease;
-    overflow: hidden;
-}
-
-.indices-grid.collapsed {
-    max-height: 85px; /* Limits to roughly 3 rows */
-}
-
+/* Indices Badges */
+.indices-grid { display: flex; flex-wrap: wrap; gap: 6px; }
 .index-badge {
-    background-color: #1e293b; /* Dark Blue background */
-    color: #60a5fa;            /* Light Blue text */
+    background-color: var(--hover-bg);
+    color: var(--accent-color);
     padding: 4px 8px;
     border-radius: 4px;
-    font-family: monospace;
-    font-size: 14px;
-    border: 1px solid #334155;
+    border: 1px solid var(--border-color);
+    cursor: pointer;
 }
-
 .index-badge:hover {
-    background-color: #334155;
-    cursor: default;
+    transform: translateY(-2px);
+    background-color: var(--border-color);
 }
-
-/* Toggle Button */
 .btn-toggle {
     background: transparent;
-    border: 1px solid #475569;
-    color: #94a3b8;
+    border: 1px solid var(--border-color);
+    color: var(--sub-text-color);
     padding: 5px 15px;
     border-radius: 15px;
     margin-top: 15px;
     cursor: pointer;
     font-size: 12px;
 }
+.btn-toggle:hover { background-color: var(--hover-bg); color: var(--heading-color); }
 
-.btn-toggle:hover {
-    background-color: #334155;
-    color: white;
-}
-/* Modal (Background) */
-.modal {
-    display: none; /* Hidden by default */
-    position: fixed;
-    z-index: 1000;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.7); /* Black w/ opacity */
-    backdrop-filter: blur(5px);
-}
-
-/* Modal Content Box */
-.modal-content {
-    background-color: #1a1b26;
-    margin: 10% auto;
-    padding: 25px;
-    border: 1px solid #414868;
-    border-radius: 12px;
-    width: 60%; /* Width of the pop-up */
-    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-    position: relative;
-}
-
-/* Close Button (x) */
-.close-btn {
-    color: #a9b1d6;
-    float: right;
-    font-size: 28px;
-    font-weight: bold;
-    cursor: pointer;
-    line-height: 20px;
-}
-
-.close-btn:hover {
-    color: #f7768e;
-}
-
-/* Make badges look clickable */
-.index-badge {
-    cursor: pointer;
-    transition: all 0.2s;
-}
-
-.index-badge:hover {
-    background-color: #3d59a1;
-    transform: translateY(-2px);
-    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-}
-/* Sidebar Brand Styling */
-.brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 40px;
-    padding-bottom: 20px;
-    border-bottom: 1px solid #2f334d;
-}
-
-.logo-circle {
-    width: 40px;
-    height: 40px;
-    background: #3d59a1;
-    color: white;
+/* Theme Toggle Button */
+.theme-btn {
+    position: absolute;
+    top: 30px;
+    right: 40px;
+    width: 45px;
+    height: 45px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    color: var(--heading-color);
     border-radius: 50%;
+    cursor: pointer;
+    font-size: 1.2rem;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-weight: bold;
+    box-shadow: var(--shadow);
+    z-index: 100;
+    transition: background 0.3s, transform 0.2s;
 }
+.theme-btn:hover { transform: scale(1.1); background: var(--hover-bg); }
 
-/* Updated Nav Links */
-.nav-links li {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 12px 15px;
-    margin-bottom: 5px;
-    border-radius: 8px;
-    transition: all 0.3s;
-}
+/* =========================================
+   5. SPECIAL SECTIONS (Alignment Fixed)
+   ========================================= */
 
-.nav-links li:hover {
-    background: #24283b;
-    color: #fff;
-}
-
-.nav-links li.active {
-    background: #3d59a1; /* Active Blue background */
-    color: white;
-}
-
-/* --- GUIDE SECTION STYLING --- */
-.guide-header {
-    text-align: center;
-    margin-bottom: 40px;
-}
-
-.guide-header h1 {
-    color: #2ac3de; /* Cyan color from image */
-}
-
-.guide-header p {
-    color: #a9b1d6;
-    font-style: italic;
-    max-width: 800px;
-    margin: 0 auto;
-}
-
-.guide-steps {
-    max-width: 900px;
-    margin: 0 auto;
-}
-
-.step {
-    display: flex;
-    gap: 20px;
-    margin-bottom: 30px;
-    background: #1f2335; /* Slightly lighter dark bg */
-    padding: 20px;
-    border-radius: 10px;
-    border: 1px solid #2f334d;
-}
-
-.step-number {
-    background-color: #3d59a1;
-    color: white;
-    width: 30px;
-    height: 30px;
-    border-radius: 4px; /* Square with rounded corners */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: bold;
-    font-size: 16px;
-    flex-shrink: 0;
-    margin-top: 2px;
-}
-
-.step-content h3 {
-    margin: 0 0 10px 0;
-    color: #7aa2f7;
-    font-size: 18px;
-}
-
-.step-content p {
-    margin: 0;
-    color: #c0caf5;
-    line-height: 1.6;
-}
-
-.step-content strong {
-    color: #fff;
-}
-/* Guide List Styling */
-.guide-list {
-    margin: 10px 0;
-    padding-left: 20px;
-    color: #c0caf5;
-}
-
-.guide-list li {
-    margin-bottom: 6px;
-    line-height: 1.5;
-}
-
-.sub-text {
-    font-size: 0.9em;
-    color: #565f89;
-    margin-top: 8px;
-    margin-bottom: 4px;
-    font-style: italic;
-}
-
-.step-content strong {
-    color: #7aa2f7; /* Highlight key terms in blue */
-}
-.guide-footer {
-    margin-top: 60px;
-    padding-top: 40px;
-    border-top: 1px solid #2f334d; /* Subtle separator line */
-    text-align: center;
-    padding-bottom: 20px;
-}
-
-/* The Quote */
-.footer-quote {
-    color: #e0af68; /* Gold/Orange color */
-    font-style: italic;
-    font-size: 1.1em;
-    margin-bottom: 30px;
-    font-weight: 500;
-}
-
-/* Guided By Text */
-.guided-by {
-    color: #a9b1d6; /* Muted text color */
-    font-size: 1em;
-    margin-bottom: 25px;
-}
-
-.guide-name {
-    color: #2ac3de; /* Cyan/Teal color for the name */
-    font-weight: bold;
-}
-
-/* LinkedIn Button */
-.linkedin-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    background-color: #0e76a8; /* Official LinkedIn Blue */
-    color: white;
-    padding: 10px 25px;
-    border-radius: 5px;
-    text-decoration: none;
-    font-weight: bold;
-    font-size: 14px;
-    transition: background-color 0.3s, transform 0.2s;
-    border: 1px solid #0e76a8;
-}
-
-.linkedin-btn:hover {
-    background-color: #005582; /* Darker blue on hover */
-    transform: translateY(-2px); /* Slight lift effect */
-}
-
-/* Simple "in" icon style */
-.linkedin-icon {
-    font-family: sans-serif;
-    font-weight: 900;
-    background: white;
-    color: #0e76a8;
-    width: 20px;
-    height: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 2px;
-    font-size: 14px;
-}
-/* --- DATASETS SECTION STYLING --- */
-
-.dataset-list {
-    max-width: 900px;
-    margin: 0 auto;
-    display: flex;
-    flex-direction: column;
-    gap: 25px; /* Space between items */
-}
-
+/* --- DATASETS ALIGNMENT FIX --- */
 .dataset-item {
     display: flex;
     gap: 15px;
     padding: 10px;
     border-radius: 8px;
     transition: background 0.3s;
+    /* FIX: Aligns icon to top of text block, prevents centering weirdness */
+    align-items: flex-start; 
 }
-
-.dataset-item:hover {
-    background: rgba(36, 40, 59, 0.5); /* Subtle highlight on hover */
-}
+.dataset-item:hover { background: var(--hover-bg); }
 
 .dataset-icon {
     font-size: 24px;
-    min-width: 40px; /* Ensures icon alignment */
-    padding-top: 2px;
-}
-
-.dataset-content h3 {
-    margin: 0 0 5px 0;
-    color: #2ac3de; /* Cyan color matching your screenshot */
-    font-size: 18px;
-}
-
-.dataset-content p {
-    margin: 0;
-    color: #c0caf5; /* Main text color */
-    font-size: 15px;
-    line-height: 1.5;
-}
-
-/* Reuse the .sub-text class we made earlier, 
-   but ensuring specific margin for this section */
-.dataset-content .sub-text {
-    margin-top: 5px;
-    color: #565f89; /* Darker/Muted text */
-}
-/* --- TEAM SECTION STYLING --- */
-
-.team-content {
-    max-width: 850px;
-    margin: 0 auto;
-    text-align: left;
-}
-
-.team-meta p {
-    font-size: 1.1em;
-    color: #fff;
-    margin: 10px 0;
-}
-
-.team-member {
-    margin-bottom: 50px; /* Space between members */
-}
-
-.member-role {
-    font-size: 1.1em;
-    margin-bottom: 15px;
-    font-weight: bold;
-}
-
-/* Specific Colors for Roles */
-.role-lead { color: #e0af68; }      /* Gold/Yellow */
-.role-frontend { color: #7aa2f7; }  /* Blue */
-.role-analyst { color: #9ece6a; }   /* Green */
-
-.member-desc {
+    min-width: 40px; /* Reserves space */
+    /* FIX: Optical adjustment to align with text */
+    margin-top: 2px; 
     display: flex;
-    gap: 15px;
-    color: #a9b1d6;
-    line-height: 1.6;
-    margin-bottom: 15px;
-}
-
-.member-desc .icon {
-    font-size: 20px;
-    margin-top: 2px;
-}
-
-.member-desc p {
-    margin: 0;
-}
-
-/* Small LinkedIn Button */
-.linkedin-btn-small {
-    display: inline-block;
-    background-color: transparent;
-    border: 1px solid #0e76a8;
-    color: #0e76a8;
-    padding: 5px 15px;
-    border-radius: 4px;
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: bold;
-    margin-left: 35px; /* Align with text, not icon */
-    transition: all 0.3s;
-}
-
-.linkedin-btn-small:hover {
-    background-color: #0e76a8;
-    color: white;
-}
-/* --- VERSION SECTION STYLING --- */
-
-.version-content {
-    max-width: 850px;
-    margin: 0 auto;
-    color: #a9b1d6; /* Default text color */
-}
-
-.version-highlight {
-    font-size: 1.2em;
-    color: #fff;
-    margin-bottom: 25px;
-}
-
-.version-number {
-    color: #7aa2f7; /* Bright Blue */
-    font-weight: bold;
-}
-
-.version-desc {
-    line-height: 1.6;
-    margin-bottom: 15px;
-}
-
-.version-desc strong {
-    color: #fff;
-}
-
-.tech-details p {
-    margin-bottom: 8px;
-}
-
-.tech-details strong {
-    color: #fff;
-    font-size: 1.05em;
-}
-
-.detail-text {
-    margin-left: 0;
-    margin-bottom: 20px !important;
-    font-size: 0.95em;
-}
-
-.maintainer-block {
-    margin-bottom: 30px;
-}
-
-.contact-link {
-    color: #2ac3de;
-    text-decoration: none;
-}
-
-.contact-link:hover {
-    text-decoration: underline;
-}
-
-.updates-block strong {
-    color: #fff;
-    display: block;
-    margin-bottom: 10px;
-}
-/* --- MODAL (POP-UP) STYLING --- */
-
-/* The Dark Background */
-.modal {
-    display: none; /* Hidden by default */
-    position: fixed;
-    z-index: 1000;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.7); /* Dimmed background */
-    backdrop-filter: blur(5px);
-    
-    /* NEW: Flexbox centering to keep it exactly in the middle */
-    align-items: center;
     justify-content: center;
 }
 
-/* The Box Itself */
-.modal-content {
-    background-color: #1a1b26;
-    padding: 25px;
-    border: 1px solid #414868;
-    border-radius: 12px;
-    width: 70%; /* Slightly wider for better graph view */
-    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-    position: relative;
+.dataset-content h3 { color: var(--cyan-text); margin: 0 0 5px 0; }
 
-    /* NEW: Vital rules to prevent cutting off */
-    margin: auto;       /* Centers it automatically with flexbox */
-    max-height: 90vh;   /* Never taller than 90% of your screen */
-    overflow-y: auto;   /* Adds a scrollbar INSIDE the box if needed */
+/* --- TEAM MEMBER ALIGNMENT FIX --- */
+.member-desc {
+    display: flex;
+    gap: 15px;
+    color: var(--text-color);
+    line-height: 1.6;
+    margin-bottom: 15px;
+    /* FIX: Aligns icon to top of paragraph */
+    align-items: flex-start; 
 }
 
-/* Scrollbar Styling for the Modal (Optional but looks nice) */
-.modal-content::-webkit-scrollbar {
-    width: 8px;
+.member-desc span, .member-desc .icon {
+    font-size: 20px;
+    /* FIX: Optical adjustment for text height */
+    margin-top: 4px; 
+    flex-shrink: 0; /* Prevents icon squishing */
 }
-.modal-content::-webkit-scrollbar-track {
-    background: #1a1b26; 
+
+/* --- GUIDE STEP ALIGNMENT FIX --- */
+.step {
+    background: var(--card-bg); /* Use card-bg so it turns white in light mode */
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    margin-bottom: 30px;
+    padding: 20px;
+    display: flex;
+    gap: 20px;
+    /* FIX: Aligns number to top */
+    align-items: flex-start;
 }
-.modal-content::-webkit-scrollbar-thumb {
-    background: #414868; 
+
+.step-number {
+    background-color: var(--accent-color);
+    color: #ffffff;
+    width: 30px;
+    height: 30px;
     border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    flex-shrink: 0;
+    margin-top: 2px; /* Slight adjust */
 }
-.modal-content::-webkit-scrollbar-thumb:hover {
-    background: #565f89; 
-}
-/* --- GEMINI AI STYLES --- */
 
+.step-content h3 { color: var(--accent-color); margin-top: 0; }
+.step-content strong { color: var(--heading-color); }
+
+/* Footer & Colors */
+.guide-header h1 { color: var(--cyan-text); }
+.footer-quote { color: var(--gold-text); }
+.guide-name { color: var(--cyan-text); }
+.role-lead { color: var(--gold-text); }
+.role-frontend { color: var(--accent-color); }
+.role-analyst { color: var(--green-text); }
+
+/* LinkedIn */
+.linkedin-btn, .linkedin-btn-small {
+    background-color: var(--link-blue);
+    color: #ffffff;
+    border: 1px solid var(--link-blue);
+    padding: 8px 20px;
+    border-radius: 5px;
+    text-decoration: none;
+    font-weight: bold;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Gemini Box */
+.gemini-box {
+    background-color: var(--gemini-bg);
+    border: 1px solid var(--accent-color);
+    border-radius: 8px;
+    padding: 15px;
+    color: var(--text-color);
+    margin-top: 15px;
+    transition: background-color 0.3s ease;
+}
+.gemini-box strong { color: var(--accent-color); }
 .btn-gemini {
-    background: linear-gradient(135deg, #1e40af, #7c3aed); /* Blue to Purple gradient */
+    background: linear-gradient(135deg, #1e40af, #7c3aed);
     color: white;
     border: none;
     padding: 8px 16px;
@@ -628,39 +402,77 @@ h1 { color: #fff; }
     display: flex;
     align-items: center;
     gap: 8px;
-    transition: transform 0.2s, box-shadow 0.2s;
 }
-
-.btn-gemini:hover {
-    transform: scale(1.05);
-    box-shadow: 0 0 15px rgba(124, 58, 237, 0.5);
-}
-
-.gemini-box {
-    background: #1f2335;
-    border: 1px solid #3b82f6;
-    border-radius: 8px;
-    padding: 15px;
-    color: #c0caf5;
-    line-height: 1.6;
-    min-height: 80px;
-    font-size: 0.95em;
-    position: relative;
-}
-
-/* Simple Markdown-like styling for Gemini output */
-.gemini-box strong {
-    color: #7aa2f7;
-}
-
 .typing-indicator {
-    color: #7aa2f7;
+    color: var(--accent-color);
     font-style: italic;
     animation: pulse 1.5s infinite;
 }
+@keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
 
-@keyframes pulse {
-    0% { opacity: 0.5; }
-    50% { opacity: 1; }
-    100% { opacity: 0.5; }
+/* =========================================
+   6. MODAL & UTILITIES
+   ========================================= */
+
+.hidden { display: none !important; }
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background-color: var(--modal-overlay);
+    backdrop-filter: blur(5px);
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-content {
+    background-color: var(--card-bg);
+    color: var(--text-color);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    width: 70%;
+    max-width: 900px;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 30px;
+    position: relative;
+    margin: 0;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+}
+
+.close-btn {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    color: var(--text-color);
+}
+.close-btn:hover { color: var(--accent-color); }
+
+/* Scrollbars */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-color); }
+::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+
+/* =========================================
+   7. FORCE OVERRIDES (Double Safety)
+   ========================================= */
+[data-theme="light"] #cfgNetwork, 
+[data-theme="light"] #geminiResponse,
+[data-theme="light"] .modal-content {
+    background-color: #ffffff !important;
+    border-color: #cccccc !important;
+}
+/* --- FIX FOR MAIL COLOR VISIBILITY --- */
+.contact-link {
+    color: var(--cyan-text);  /* <--- APPLIES THE COLOR */
+    text-decoration: none;
+    font-weight: 500;
+}
+.contact-link:hover {
+    text-decoration: underline;
 }
