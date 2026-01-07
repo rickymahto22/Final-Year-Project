@@ -1,0 +1,20 @@
+# Security: Ignore environment variables and secrets
+.env
+config.py
+
+# Python: Ignore compiled files and cache
+__pycache__/
+*.pyc
+
+# Virtual Environment: Ignore the library folder
+venv/
+env/
+.venv/
+
+# Data: Ignore user uploads (but keep the folder structure)
+uploads/*
+!uploads/.gitkeep
+
+# IDE: Ignore VS Code / PyCharm settings
+.vscode/
+.idea/
